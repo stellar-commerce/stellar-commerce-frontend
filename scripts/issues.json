@@ -1,0 +1,385 @@
+{
+  "repos": {
+    "stellar-commerce-contracts": [
+      {
+        "title": "Fix typos in payment_registry contract comments",
+        "body": "Review all inline comments in `contracts/payment_registry/src/lib.rs` and fix any typos or grammatical errors.",
+        "labels": ["drips:trivial", "good first issue", "documentation"]
+      },
+      {
+        "title": "Add missing doc comments to all public functions",
+        "body": "Add `///` doc comments to every public function in the `payment_registry` contract explaining parameters, return values, and panics.",
+        "labels": ["drips:trivial", "good first issue", "documentation"]
+      },
+      {
+        "title": "Improve error messages in payment_registry contract",
+        "body": "Replace generic panic strings like `\"payment not found\"` with more descriptive messages including the payment_id. Example: `panic!(\"payment not found: {}\", payment_id)`",
+        "labels": ["drips:trivial", "good first issue"]
+      },
+      {
+        "title": "Add unit test for is_paid returning false for unknown payment_id",
+        "body": "Currently `is_paid` returns false gracefully for unknown IDs but this path lacks a dedicated test. Add a test named `test_is_paid_returns_false_for_unregistered_id`.",
+        "labels": ["drips:trivial", "testing"]
+      },
+      {
+        "title": "Add unit test for get_payment panicking on unknown ID",
+        "body": "The `get_payment` function panics with `\"payment not found\"` for unknown IDs. Add a `#[should_panic]` test to verify this behaviour.",
+        "labels": ["drips:trivial", "testing"]
+      },
+      {
+        "title": "Add clippy configuration to contracts Cargo.toml",
+        "body": "Add a `[lints.clippy]` section to the workspace `Cargo.toml` enabling `pedantic` and `nursery` lints, then fix any resulting warnings.",
+        "labels": ["drips:trivial", "chore"]
+      },
+      {
+        "title": "Document the Stellar Strkey format in README",
+        "body": "Add a section to `README.md` explaining what Strkey encoding is, why the version byte `0x30` corresponds to `G`, and how the CRC16 checksum works.",
+        "labels": ["drips:trivial", "documentation"]
+      },
+      {
+        "title": "Add example deploy script to scripts/ directory",
+        "body": "Create `scripts/deploy.sh` with commented steps for building, deploying, and initialising the `payment_registry` contract on Stellar Testnet using the Stellar CLI.",
+        "labels": ["drips:trivial", "developer experience"]
+      },
+      {
+        "title": "Add CODE_OF_CONDUCT.md",
+        "body": "Add a `CODE_OF_CONDUCT.md` using the Contributor Covenant v2.1 template.",
+        "labels": ["drips:trivial", "community"]
+      },
+      {
+        "title": "Pin soroban-sdk to an exact version in Cargo.toml",
+        "body": "Change `soroban-sdk = { version = \"22.0.0\" }` to use an exact version pin `=22.0.0` to avoid unexpected upgrades breaking the contract ABI.",
+        "labels": ["drips:trivial", "chore"]
+      },
+      {
+        "title": "Refactor require_admin helper to return Result instead of panicking",
+        "body": "Change `require_admin` to return a `Result<(), &'static str>` and propagate the error instead of calling `panic!`. Update all callers.",
+        "labels": ["drips:medium", "refactor"]
+      },
+      {
+        "title": "Add TTL extension helper to avoid code duplication",
+        "body": "The `extend_ttl` call appears in both `register_payment` and `record_payment`. Extract it into a private helper function `extend_payment_ttl(env, key)`.",
+        "labels": ["drips:medium", "refactor"]
+      },
+      {
+        "title": "Implement merchant_registry contract",
+        "body": "Create a new `merchant_registry` Soroban contract in `contracts/merchant_registry/` that stores merchant registrations keyed by Stellar address. Include `register`, `deregister`, and `is_registered` functions.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Add event emission to record_payment",
+        "body": "Use `env.events().publish()` in `record_payment` to emit a `PaymentConfirmed` event containing `payment_id`, `merchant`, and `amount`. Document the event schema.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Add event emission to register_payment",
+        "body": "Emit a `PaymentRegistered` event from `register_payment` containing `payment_id`, `merchant`, and `amount` so off-chain indexers can track new payment registrations.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Write integration tests using Stellar Testnet",
+        "body": "Add a `tests/integration/` folder with tests that deploy the contract to a local Stellar sandbox (using `stellar network container start`) and call all public functions end-to-end.",
+        "labels": ["drips:medium", "testing"]
+      },
+      {
+        "title": "Add fee_calculation helper function to payment_registry",
+        "body": "Add a pure helper `calculate_fee(amount: i128, fee_bps: u32) -> i128` that computes a basis-point fee. Include unit tests.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Create deployment verification script",
+        "body": "Create `scripts/verify_deployment.sh` that calls `is_paid` and `get_admin` on the deployed contract and confirms expected values, acting as a smoke test after deployment.",
+        "labels": ["drips:medium", "developer experience"]
+      },
+      {
+        "title": "Build Soroban invoice contract",
+        "body": "Create `contracts/invoice/` with a contract that creates time-locked invoices. An invoice expires after N ledgers if unpaid. Functions: `create_invoice`, `pay_invoice`, `cancel_invoice`, `get_invoice`.",
+        "labels": ["drips:high", "enhancement"]
+      },
+      {
+        "title": "Build escrow contract",
+        "body": "Create `contracts/escrow/` with a smart contract that holds USDC in escrow pending confirmation from both payer and payee. Functions: `create_escrow`, `confirm_delivery`, `dispute`, `refund`.",
+        "labels": ["drips:high", "enhancement"]
+      },
+      {
+        "title": "Build subscription contract",
+        "body": "Create `contracts/subscription/` managing recurring payment subscriptions. Track billing intervals, next payment date, and allow cancel/pause/resume. Emit events on each billing cycle.",
+        "labels": ["drips:high", "enhancement"]
+      },
+      {
+        "title": "Implement upgradeable contract architecture",
+        "body": "Research and implement a proxy/upgradeable pattern for the `payment_registry` contract so the admin can upgrade contract logic without redeploying and losing state.",
+        "labels": ["drips:high", "architecture"]
+      },
+      {
+        "title": "Add multi-signature authorization to admin functions",
+        "body": "Replace single-admin access with an M-of-N multisig scheme using a `signers` list and `threshold`. Admin functions require at least `threshold` of `signers` to authorise.",
+        "labels": ["drips:high", "security"]
+      }
+    ],
+    "stellar-commerce-backend": [
+      {
+        "title": "Fix typo: 'recieve' in API documentation comments",
+        "body": "Search all source files for common typos (`recieve`, `occured`, `seperator`, etc.) and fix them.",
+        "labels": ["drips:trivial", "good first issue", "documentation"]
+      },
+      {
+        "title": "Add missing doc comments to all public handler functions",
+        "body": "Every public `async fn` in `src/auth/`, `src/merchants/`, `src/payments/` should have a `///` doc comment describing its purpose, inputs, and responses.",
+        "labels": ["drips:trivial", "good first issue", "documentation"]
+      },
+      {
+        "title": "Improve error message when JWT secret is missing",
+        "body": "When `JWT_SECRET` env var is missing, the server panics with a generic message. Improve to: `Fatal: JWT_SECRET environment variable not set. Generate one with: openssl rand -hex 64`",
+        "labels": ["drips:trivial", "good first issue", "developer experience"]
+      },
+      {
+        "title": "Add health check endpoint to Dockerfile HEALTHCHECK instruction",
+        "body": "Add `HEALTHCHECK CMD curl -f http://localhost:8080/health || exit 1` to the Dockerfile so Docker can detect if the service is unhealthy.",
+        "labels": ["drips:trivial", "devops"]
+      },
+      {
+        "title": "Add .dockerignore file",
+        "body": "Create a `.dockerignore` file excluding `target/`, `.env`, `.git`, and `*.md` to reduce Docker build context size.",
+        "labels": ["drips:trivial", "devops"]
+      },
+      {
+        "title": "Add database index on auth_challenges.expires_at",
+        "body": "Add `CREATE INDEX idx_auth_challenges_expires ON auth_challenges (expires_at)` to the migration to speed up expired challenge cleanup queries.",
+        "labels": ["drips:trivial", "database", "performance"]
+      },
+      {
+        "title": "Add CORS origin configuration via environment variable",
+        "body": "Currently CORS is set to `permissive` (all origins). Add a `ALLOWED_ORIGINS` env var and configure tower-http CORS middleware to only allow those origins.",
+        "labels": ["drips:trivial", "security"]
+      },
+      {
+        "title": "Log the server port on startup",
+        "body": "Add a `tracing::info!(\"Server listening on port {}\", port)` log line in `main.rs` after the port is bound.",
+        "labels": ["drips:trivial", "developer experience"]
+      },
+      {
+        "title": "Add request ID middleware for log correlation",
+        "body": "Add `tower_http::request_id::SetRequestIdLayer` middleware to inject a unique request ID into every request. Include the ID in all log lines for that request.",
+        "labels": ["drips:trivial", "observability"]
+      },
+      {
+        "title": "Write unit tests for JWT creation and validation",
+        "body": "Add tests to `src/auth/jwt.rs` covering: valid token issued and validated, expired token rejected, wrong secret rejected, tampered payload rejected.",
+        "labels": ["drips:trivial", "testing"]
+      },
+      {
+        "title": "Add expired challenge cleanup background task",
+        "body": "Add a Tokio background task that runs every 10 minutes and deletes `auth_challenges` rows where `expires_at < NOW()` to prevent the table from growing unbounded.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Add pagination to GET /payment-links/mine",
+        "body": "Add `page` and `page_size` query parameters to `GET /payment-links/mine`. Return a `{ data: [...], total: N, page: N, page_size: N }` response envelope.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Add merchant display_name and email validation",
+        "body": "In `PUT /merchants/me`, validate that `email` is a valid email format using the `validator` crate, and that `display_name` is between 2 and 100 characters.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Implement DELETE /payment-links/:id endpoint",
+        "body": "Add a `DELETE /payment-links/:id` endpoint that sets `is_active = FALSE` on the payment link (soft delete). Only the owning merchant can delete their own links.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Add Redis caching for payment link lookups",
+        "body": "Cache the result of `GET /payment-links/:id` in Redis with a 60-second TTL. Invalidate the cache when the link is updated or deleted.",
+        "labels": ["drips:medium", "performance"]
+      },
+      {
+        "title": "Add API key authentication as an alternative to JWT",
+        "body": "Implement `POST /merchants/api-keys` to generate API keys, and modify the auth middleware to accept `X-API-Key` header in addition to Bearer JWT.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Add OpenAPI/Swagger documentation using utoipa",
+        "body": "Add the `utoipa` and `utoipa-swagger-ui` crates. Annotate all handlers with `#[utoipa::path(...)]` and expose Swagger UI at `GET /docs`.",
+        "labels": ["drips:medium", "documentation"]
+      },
+      {
+        "title": "Implement proper Soroban XDR encoding for is_paid query",
+        "body": "Replace the placeholder in `payments/verify.rs` with a real XDR-encoded `simulateTransaction` call using the `stellar-xdr` crate to invoke `is_paid(payment_id)` on-chain.",
+        "labels": ["drips:medium", "blockchain"]
+      },
+      {
+        "title": "Add integration tests using sqlx test transactions",
+        "body": "Add integration tests for the merchant and payment link handlers using `sqlx::test` with automatic transaction rollback to keep the test database clean.",
+        "labels": ["drips:medium", "testing"]
+      },
+      {
+        "title": "Add invoice CRUD API",
+        "body": "Implement `POST /invoices`, `GET /invoices/:id`, `GET /invoices/mine`, `PUT /invoices/:id`, `DELETE /invoices/:id`. An invoice has `recipient_email`, `line_items`, `due_date`, and `status`.",
+        "labels": ["drips:high", "enhancement"]
+      },
+      {
+        "title": "Build webhook delivery service",
+        "body": "When a payment is confirmed, POST a webhook to any URLs registered by the merchant. Implement retry logic with exponential backoff (3 retries). Store delivery logs in a `webhook_deliveries` table.",
+        "labels": ["drips:high", "enhancement"]
+      },
+      {
+        "title": "Build Stellar Horizon event listener",
+        "body": "Create a `src/blockchain/listener.rs` module that subscribes to the Horizon SSE stream for the contract account and automatically records confirmed payments in the DB.",
+        "labels": ["drips:high", "blockchain"]
+      },
+      {
+        "title": "Build merchant analytics API",
+        "body": "Implement `GET /analytics/revenue` returning daily/monthly revenue grouped by currency, `GET /analytics/top-links` returning top 10 payment links by volume, and `GET /analytics/summary` with totals.",
+        "labels": ["drips:high", "enhancement"]
+      },
+      {
+        "title": "Implement subscription billing engine",
+        "body": "Create `src/subscriptions/` with Tokio background task that checks due subscriptions every hour, triggers on-chain payments via the subscription contract, and updates subscription status.",
+        "labels": ["drips:high", "enhancement"]
+      },
+      {
+        "title": "Add multi-wallet support per merchant",
+        "body": "Allow merchants to link multiple Stellar wallet addresses to their account. Implement `POST /merchants/wallets`, `GET /merchants/wallets`, `DELETE /merchants/wallets/:address`.",
+        "labels": ["drips:high", "enhancement"]
+      }
+    ],
+    "stellar-commerce-frontend": [
+      {
+        "title": "Fix button hover state missing on mobile",
+        "body": "On mobile devices, button hover states persist after tap. Add `active:` Tailwind variants as alternatives for touch feedback.",
+        "labels": ["drips:trivial", "good first issue", "bug"]
+      },
+      {
+        "title": "Add loading skeleton to PaymentLinkList",
+        "body": "Replace the 3-item placeholder skeleton in `PaymentLinkList` with a more accurate skeleton matching the actual list item layout.",
+        "labels": ["drips:trivial", "good first issue", "ui"]
+      },
+      {
+        "title": "Add tooltip to copy button in PaymentLinkList",
+        "body": "Show a tooltip on hover for the Copy Link button explaining what it does. Use a simple CSS tooltip or a lightweight library.",
+        "labels": ["drips:trivial", "good first issue", "ux"]
+      },
+      {
+        "title": "Add favicon and web manifest",
+        "body": "Add a `favicon.ico` and `public/manifest.json` so the app can be installed as a PWA and shows a proper icon in browser tabs.",
+        "labels": ["drips:trivial", "good first issue", "ui"]
+      },
+      {
+        "title": "Improve 404 page",
+        "body": "Create `src/app/not-found.tsx` with a friendly 404 page that includes a link back to the home page.",
+        "labels": ["drips:trivial", "good first issue", "ui"]
+      },
+      {
+        "title": "Add empty state illustration to dashboard",
+        "body": "When a merchant has no payment links, show an SVG illustration and a more inviting empty state message with a direct CTA to create their first link.",
+        "labels": ["drips:trivial", "ui", "ux"]
+      },
+      {
+        "title": "Add USDC logo to checkout page",
+        "body": "Show the USDC token logo (SVG) next to the amount on the checkout page to visually confirm the payment currency.",
+        "labels": ["drips:trivial", "ui"]
+      },
+      {
+        "title": "Improve responsive layout on mobile for PaymentLinkForm",
+        "body": "On screens smaller than 375px, the form inputs overflow. Fix the padding and input sizing to work correctly on small phones.",
+        "labels": ["drips:trivial", "bug", "mobile"]
+      },
+      {
+        "title": "Add ESLint rule: no-console",
+        "body": "Enable the `no-console` ESLint rule and replace all `console.log`/`console.error` calls in the codebase with no-ops or proper error handling.",
+        "labels": ["drips:trivial", "code quality"]
+      },
+      {
+        "title": "Add aria-label attributes to all icon buttons",
+        "body": "Audit all buttons that contain only icons (no visible text) and add descriptive `aria-label` attributes for screen reader accessibility.",
+        "labels": ["drips:trivial", "accessibility"]
+      },
+      {
+        "title": "Add page title metadata to all routes",
+        "body": "Every page in `src/app/` should export a `metadata` object or `generateMetadata` function with a unique `title` and `description` for SEO.",
+        "labels": ["drips:trivial", "seo"]
+      },
+      {
+        "title": "Add transaction hash link to Stellar Explorer on checkout success",
+        "body": "On the checkout success screen, add a link to the transaction on `stellar.expert` using the `tx_hash`: `https://stellar.expert/explorer/testnet/tx/{hash}`.",
+        "labels": ["drips:trivial", "ux"]
+      },
+      {
+        "title": "Build notification center component",
+        "body": "Create a `NotificationCenter` dropdown in the navbar that shows recent payment confirmations. Use React Query polling to fetch new notifications every 30 seconds.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Add dark mode support",
+        "body": "Enable Tailwind dark mode (`darkMode: 'class'`) and add a toggle button in the navbar. Apply `dark:` variants throughout all components.",
+        "labels": ["drips:medium", "enhancement", "ui"]
+      },
+      {
+        "title": "Build merchant profile settings page",
+        "body": "Create `/dashboard/settings` page where merchants can update their `display_name` and `email`. Use `PUT /merchants/me` API endpoint. Include form validation with Zod.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Add payment history table to dashboard",
+        "body": "Create a `PaymentHistoryTable` component showing recent confirmed transactions with columns: date, payment link, amount, payer address, tx hash.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Add QR code download button on checkout page",
+        "body": "Add a 'Download QR' button that converts the SVG QR code to a PNG and triggers a browser download. Use the Canvas API or a utility library.",
+        "labels": ["drips:medium", "enhancement", "ux"]
+      },
+      {
+        "title": "Add currency formatter utility",
+        "body": "Create `src/lib/format.ts` with a `formatUSDC(stroops: number): string` function and a `formatAddress(address: string): string` function. Add unit tests.",
+        "labels": ["drips:medium", "refactor"]
+      },
+      {
+        "title": "Build share modal for payment links",
+        "body": "Add a Share button to each payment link in the list. Clicking it opens a modal with the shareable URL, a copy button, and share-to-social links.",
+        "labels": ["drips:medium", "enhancement", "ux"]
+      },
+      {
+        "title": "Add optimistic UI update when creating a payment link",
+        "body": "Use TanStack Query's `optimisticUpdate` to immediately add the new payment link to the list before the server responds, then reconcile on success/error.",
+        "labels": ["drips:medium", "enhancement", "ux"]
+      },
+      {
+        "title": "Build invoice creation page",
+        "body": "Create `/dashboard/invoices/new` with a form for creating invoices (recipient email, line items, due date, notes). Calls `POST /invoices` backend endpoint.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Add WalletConnect support",
+        "body": "Add the WalletConnect module from Stellar Wallets Kit alongside Freighter and LOBSTR, allowing users to connect using any WalletConnect-compatible wallet.",
+        "labels": ["drips:medium", "enhancement"]
+      },
+      {
+        "title": "Build Merchant Analytics Dashboard",
+        "body": "Create `/dashboard/analytics` with revenue charts (daily/monthly) using Chart.js or Recharts, displaying data from `GET /analytics/revenue` and `/analytics/summary`.",
+        "labels": ["drips:high", "enhancement"]
+      },
+      {
+        "title": "Build full subscription management UI",
+        "body": "Create `/dashboard/subscriptions` with pages to create subscription plans, view active subscribers, and manage billing. Integrates with backend subscription endpoints.",
+        "labels": ["drips:high", "enhancement"]
+      },
+      {
+        "title": "Add multi-language support (i18n)",
+        "body": "Implement internationalisation using `next-intl`. Add English and Spanish translations. Create a language switcher in the navbar. Ensure all user-facing strings are translated.",
+        "labels": ["drips:high", "enhancement", "i18n"]
+      },
+      {
+        "title": "Build embeddable checkout widget",
+        "body": "Create a standalone `<StellarPayButton />` React component that merchants can embed in any website. Publishes to npm as `@stellar-commerce/react`. Includes a script tag CDN version.",
+        "labels": ["drips:high", "enhancement"]
+      },
+      {
+        "title": "Build merchant onboarding flow",
+        "body": "Create a multi-step onboarding wizard for new merchants: step 1 wallet connect, step 2 profile setup, step 3 create first payment link, step 4 share the link.",
+        "labels": ["drips:high", "enhancement", "ux"]
+      }
+    ]
+  }
+}
